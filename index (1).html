@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="DukaPOS - Simple offline POS for Tanzanian MSMEs" />
+  <title>DukaPOS – Tanzania MSME POS</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #0d9488;
+      --primary-light: #ccfbf1;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #134e4a);
+      color: white;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: #5eead4;
+    }
+
+    .lang-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .shop-name {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    /* Navigation */
+    .nav {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 72px;
+      z-index: 90;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 14px 8px;
+      border: none;
+      background: none;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-btn .icon {
+      font-size: 1.3rem;
+    }
+
+    /* Main content */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 14px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: white;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      width: auto;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    /* Product list */
+    .product-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-item:last-child {
+      border-bottom: none;
+    }
+
+    .product-info h4 {
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .product-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stock-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .stock-ok { background: #dcfce7; color: #166534; }
+    .stock-low { background: #fef3c7; color: #92400e; }
+    .stock-out { background: #fee2e2; color: #991b1b; }
+
+    /* Sales cart */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cart-total {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: right;
+      margin: 16px 0;
+      color: var(--primary);
+    }
+
+    /* Payment methods */
+    .payment-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .pay-option {
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .pay-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Reports */
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .report-row.total {
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-top: 2px solid var(--border);
+      margin-top: 8px;
+      padding-top: 12px;
+    }
+
+    /* Score */
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) 0% var(--score-pct, 70%), #e2e8f0 var(--score-pct, 70%) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .score-circle::before {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .score-value {
+      position: relative;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty .icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.3s;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 150;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px 20px 0 0;
+      padding: 24px 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.2rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    /* Setup screen */
+    .setup-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(160deg, #0f766e 0%, #134e4a 100%);
+      color: white;
+    }
+
+    .setup-card {
+      background: white;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Utility */
+    .text-muted { color: var(--muted); }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .flex { display: flex; }
+    .gap-2 { gap: 8px; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .hidden { display: none !important; }
+
+    /* Bottom safe area for phones */
+    @supports (padding-bottom: env(safe-area-inset-bottom)) {
+      body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- SETUP SCREEN (first launch) -->
+  <div id="setupScreen" class="setup-screen hidden">
+    <div class="setup-card">
+      <div class="text-center mb-2">
+        <div style="font-size: 2.5rem; margin-bottom: 8px;">🏪</div>
+        <h2 style="font-size: 1.5rem; margin-bottom: 4px;">DukaPOS</h2>
+        <p class="text-muted" style="font-size: 0.9rem;">POS rahisi kwa biashara ndogo Tanzania</p>
+      </div>
+
+      <div class="form-group">
+        <label id="lblShopName">Jina la Duka / Shop Name</label>
+        <input type="text" id="setupShopName" placeholder="Mfano: Duka la Mama Asha" />
+      </div>
+
+      <div class="form-group">
+        <label id="lblOwner">Jina la Mmiliki / Owner Name</label>
+        <input type="text" id="setupOwner" placeholder="Jina lako" />
+      </div>
+
+      <div class="form-group">
+        <label id="lblPhone">Namba ya Simu (optional)</label>
+        <input type="tel" id="setupPhone" placeholder="07XXXXXXXX" />
+      </div>
+
+      <button class="btn btn-primary mt-3" onclick="completeSetup()">
+        Anza Kutumia / Start Using
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden">
+    <header class="header">
+      <div class="header-top">
+        <div class="logo">Duka<span>POS</span></div>
+        <button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      </div>
+      <div class="shop-name" id="displayShopName">—</div>
+    </header>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')">
+        <span class="icon">📊</span>
+        <span data-i18n="nav_home">Nyumbani</span>
+      </button>
+      <button class="nav-btn" data-page="sales" onclick="showPage('sales')">
+        <span class="icon">🛒</span>
+        <span data-i18n="nav_sales">Mauzo</span>
+      </button>
+      <button class="nav-btn" data-page="products" onclick="showPage('products')">
+        <span class="icon">📦</span>
+        <span data-i18n="nav_products">Bidhaa</span>
+      </button>
+      <button class="nav-btn" data-page="reports" onclick="showPage('reports')">
+        <span class="icon">📈</span>
+        <span data-i18n="nav_reports">Ripoti</span>
+      </button>
+      <button class="nav-btn" data-page="score" onclick="showPage('score')">
+        <span class="icon">⭐</span>
+        <span data-i18n="nav_score">Alama</span>
+      </button>
+    </nav>
+
+    <div class="container">
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statTodaySales">0</div>
+            <div class="stat-label" data-i18n="today_sales">Mauzo Leo (TZS)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statTodayTx">0</div>
+            <div class="stat-label" data-i18n="today_tx">Idadi ya Mauzo</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statProducts">0</div>
+            <div class="stat-label" data-i18n="total_products">Bidhaa</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statLowStock">0</div>
+            <div class="stat-label" data-i18n="low_stock">Stock Chini</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="quick_actions">Vitendo vya Haraka</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="showPage('sales')">
+              🛒 <span data-i18n="new_sale">Mauzo Mapya</span>
+            </button>
+            <button class="btn btn-secondary" onclick="showPage('products')">
+              📦 <span data-i18n="manage_products">Bidhaa</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="recent_sales">Mauzo ya Hivi Karibuni</span>
+          </div>
+          <div id="recentSalesList"></div>
+        </div>
+      </div>
+
+      <!-- SALES PAGE -->
+      <div id="page-sales" class="page">
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="select_products">Chagua Bidhaa</span>
+            <button class="btn btn-sm btn-secondary" onclick="openAddProductModal()">+ Ongeza</button>
+          </div>
+          <div id="salesProductList"></div>
+        </div>
+
+        <div class="card" id="cartCard" style="display:none;">
+          <div class="card-title" data-i18n="cart">Kikapu</div>
+          <div id="cartItems"></div>
+          <div class="cart-total">
+            Jumla: <span id="cartTotal">0</span> TZS
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="payment_method">Njia ya Malipo</label>
+            <div class="payment-options">
+              <div class="pay-option selected" data-method="cash" onclick="selectPayment(this)">💵 Cash</div>
+              <div class="pay-option" data-method="mpesa" onclick="selectPayment(this)">📱 M-Pesa</div>
+              <div class="pay-option" data-method="tigopesa" onclick="selectPayment(this)">📱 Tigo Pesa</div>
+              <div class="pay-option" data-method="airtel" onclick="selectPayment(this)">📱 Airtel</div>
+            </div>
+          </div>
+
+          <div class="form-group" id="refGroup" style="display:none;">
+            <label data-i18n="mobile_ref">Namba ya Reference / Till</label>
+            <input type="text" id="mobileRef" placeholder="Mfano: 8A7B9C2D" />
+          </div>
+
+          <button class="btn btn-primary" onclick="completeSale()">
+            ✅ <span data-i18n="complete_sale">Kamilisha Mauzo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PRODUCTS PAGE -->
+      <div id="page-products" class="page">
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="inventory">Orodha ya Bidhaa</span>
+            <button class="btn btn-sm btn-primary" onclick="openAddProductModal()">+ Ongeza</button>
+          </div>
+          <div id="productsList"></div>
+        </div>
+      </div>
+
+      <!-- REPORTS PAGE -->
+      <div id="page-reports" class="page">
+        <div class="card">
+          <div class="card-title" data-i18n="today_report">Ripoti ya Leo</div>
+          <div id="todayReport"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" data-i18n="week_report">Siku 7 Zilizopita</div>
+          <div id="weekReport"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" data-i18n="export_data">Pakua Data</div>
+          <p class="text-muted" style="font-size:0.85rem; margin-bottom:12px;" data-i18n="export_hint">
+            Pakua data yako kwa ajili ya backup au kuonyesha kwa mkopeshaji.
+          </p>
+          <button class="btn btn-secondary" onclick="exportData()">
+            📥 <span data-i18n="download_json">Pakua JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SCORE PAGE -->
+      <div id="page-score" class="page">
+        <div class="card text-center">
+          <div class="card-title" style="justify-content:center;" data-i18n="business_score">Alama ya Biashara</div>
+          <div class="score-circle" id="scoreCircle">
+            <div class="score-value" id="scoreValue">—</div>
+          </div>
+          <p id="scoreLabel" class="text-muted" style="margin-bottom:16px;">—</p>
+
+          <div id="scoreDetails"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" data-i18n="how_score_works">Jinsi Alama Inavyofanya Kazi</div>
+          <p class="text-muted" style="font-size:0.9rem; line-height:1.6;" data-i18n="score_explain">
+            Alama hii inategemea data ya mauzo yako: uthabiti wa mapato, asilimia ya malipo ya simu, ukuaji, na utaratibu. 
+            Kadri unavyorekodi mauzo vizuri, ndivyo alama inavyoongezeka. Hii inaweza kusaidia unapohitaji mkopo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT PRODUCT MODAL -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Ongeza Bidhaa</h3>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <input type="hidden" id="editProductId" />
+      <div class="form-group">
+        <label data-i18n="product_name">Jina la Bidhaa</label>
+        <input type="text" id="productName" placeholder="Mfano: Sukari 1kg" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="selling_price">Bei ya Kuuzia (TZS)</label>
+        <input type="number" id="productPrice" placeholder="1500" min="0" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="cost_price">Bei ya Gharama (TZS) - optional</label>
+        <input type="number" id="productCost" placeholder="1200" min="0" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="stock_qty">Idadi ya Stock</label>
+        <input type="number" id="productStock" placeholder="50" min="0" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="low_stock_alert">Onyo la Stock Chini</label>
+        <input type="number" id="productLow" placeholder="5" min="0" value="5" />
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="closeModal()" data-i18n="cancel">Ghairi</button>
+        <button class="btn btn-primary" onclick="saveProduct()" data-i18n="save">Hifadhi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'dukapos_v1';
+    let state = {
+      shop: null,
+      products: [],
+      sales: [],
+      cart: [],
+      paymentMethod: 'cash',
+      lang: 'sw'
+    };
+
+    const i18n = {
+      sw: {
+        nav_home: 'Nyumbani', nav_sales: 'Mauzo', nav_products: 'Bidhaa', nav_reports: 'Ripoti', nav_score: 'Alama',
+        today_sales: 'Mauzo Leo (TZS)', today_tx: 'Idadi ya Mauzo', total_products: 'Bidhaa', low_stock: 'Stock Chini',
+        quick_actions: 'Vitendo vya Haraka', new_sale: 'Mauzo Mapya', manage_products: 'Bidhaa',
+        recent_sales: 'Mauzo ya Hivi Karibuni', select_products: 'Chagua Bidhaa', cart: 'Kikapu',
+        payment_method: 'Njia ya Malipo', mobile_ref: 'Namba ya Reference / Till', complete_sale: 'Kamilisha Mauzo',
+        inventory: 'Orodha ya Bidhaa', today_report: 'Ripoti ya Leo', week_report: 'Siku 7 Zilizopita',
+        export_data: 'Pakua Data', export_hint: 'Pakua data yako kwa ajili ya backup au kuonyesha kwa mkopeshaji.',
+        download_json: 'Pakua JSON', business_score: 'Alama ya Biashara', how_score_works: 'Jinsi Alama Inavyofanya Kazi',
+        score_explain: 'Alama hii inategemea data ya mauzo yako: uthabiti wa mapato, asilimia ya malipo ya simu, ukuaji, na utaratibu. Kadri unavyorekodi mauzo vizuri, ndivyo alama inavyoongezeka. Hii inaweza kusaidia unapohitaji mkopo.',
+        product_name: 'Jina la Bidhaa', selling_price: 'Bei ya Kuuzia (TZS)', cost_price: 'Bei ya Gharama (TZS) - optional',
+        stock_qty: 'Idadi ya Stock', low_stock_alert: 'Onyo la Stock Chini', cancel: 'Ghairi', save: 'Hifadhi',
+        no_products: 'Hakuna bidhaa bado. Ongeza bidhaa kwanza.', no_sales: 'Hakuna mauzo bado.',
+        sale_success: 'Mauzo yamekamilika!', product_saved: 'Bidhaa imehifadhiwa!',
+        score_excellent: 'Bora sana', score_good: 'Nzuri', score_fair: 'Wastani', score_poor: 'Inahitaji kuboreshwa'
+      },
+      en: {
+        nav_home: 'Home', nav_sales: 'Sales', nav_products: 'Products', nav_reports: 'Reports', nav_score: 'Score',
+        today_sales: 'Today Sales (TZS)', today_tx: 'Transactions', total_products: 'Products', low_stock: 'Low Stock',
+        quick_actions: 'Quick Actions', new_sale: 'New Sale', manage_products: 'Products',
+        recent_sales: 'Recent Sales', select_products: 'Select Products', cart: 'Cart',
+        payment_method: 'Payment Method', mobile_ref: 'Reference / Till Number', complete_sale: 'Complete Sale',
+        inventory: 'Inventory', today_report: 'Today Report', week_report: 'Last 7 Days',
+        export_data: 'Export Data', export_hint: 'Download your data for backup or to show a lender.',
+        download_json: 'Download JSON', business_score: 'Business Score', how_score_works: 'How the Score Works',
+        score_explain: 'This score is based on your sales data: income stability, mobile money percentage, growth, and consistency. The more accurately you record sales, the higher your score. This can help when you need a loan.',
+        product_name: 'Product Name', selling_price: 'Selling Price (TZS)', cost_price: 'Cost Price (TZS) - optional',
+        stock_qty: 'Stock Quantity', low_stock_alert: 'Low Stock Alert', cancel: 'Cancel', save: 'Save',
+        no_products: 'No products yet. Add products first.', no_sales: 'No sales yet.',
+        sale_success: 'Sale completed!', product_saved: 'Product saved!',
+        score_excellent: 'Excellent', score_good: 'Good', score_fair: 'Fair', score_poor: 'Needs improvement'
+      }
+    };
+
+    // ==================== INIT ====================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed, cart: [], paymentMethod: 'cash' };
+        }
+      } catch (e) {
+        console.error('Load error', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          shop: state.shop,
+          products: state.products,
+          sales: state.sales,
+          lang: state.lang
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.error('Save error', e);
+        showToast('Error saving data');
+      }
+    }
+
+    function init() {
+      loadState();
+      if (!state.shop) {
+        document.getElementById('setupScreen').classList.remove('hidden');
+      } else {
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('displayShopName').textContent = state.shop.name;
+        applyLang();
+        refreshAll();
+      }
+    }
+
+    function completeSetup() {
+      const name = document.getElementById('setupShopName').value.trim();
+      const owner = document.getElementById('setupOwner').value.trim();
+      const phone = document.getElementById('setupPhone').value.trim();
+
+      if (!name) {
+        showToast('Tafadhali andika jina la duka');
+        return;
+      }
+
+      state.shop = {
+        name,
+        owner: owner || 'Owner',
+        phone,
+        createdAt: new Date().toISOString()
+      };
+
+      // Add sample products for demo
+      if (state.products.length === 0) {
+        state.products = [
+          { id: uid(), name: 'Sukari 1kg', price: 2800, cost: 2400, stock: 30, low: 5 },
+          { id: uid(), name: 'Mchele 1kg', price: 2500, cost: 2100, stock: 25, low: 5 },
+          { id: uid(), name: 'Mafuta ya Kupikia 1L', price: 4500, cost: 3800, stock: 15, low: 3 },
+          { id: uid(), name: 'Sabuuni ya Omo', price: 1500, cost: 1200, stock: 40, low: 8 },
+          { id: uid(), name: 'Chai ya Tangawizi', price: 500, cost: 350, stock: 50, low: 10 }
+        ];
+      }
+
+      saveState();
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('displayShopName').textContent = name;
+      applyLang();
+      refreshAll();
+      showToast('Karibu! Duka lako limetayarishwa.');
+    }
+
+    // ==================== UI HELPERS ====================
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelector(`.nav-btn[data-page="${page}"]`).classList.add('active');
+
+      if (page === 'sales') renderSalesProducts();
+      if (page === 'products') renderProducts();
+      if (page === 'reports') renderReports();
+      if (page === 'score') renderScore();
+      if (page === 'dashboard') refreshDashboard();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString('en-TZ');
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'sw' ? 'en' : 'sw';
+      document.getElementById('langBtn').textContent = state.lang === 'sw' ? 'EN' : 'SW';
+      applyLang();
+      saveState();
+      refreshAll();
+    }
+
+    function applyLang() {
+      const dict = i18n[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    function t(key) {
+      return i18n[state.lang][key] || key;
+    }
+
+    // ==================== PRODUCTS ====================
+    function openAddProductModal(id = null) {
+      document.getElementById('editProductId').value = id || '';
+      document.getElementById('modalTitle').textContent = id ? (state.lang === 'sw' ? 'Hariri Bidhaa' : 'Edit Product') : (state.lang === 'sw' ? 'Ongeza Bidhaa' : 'Add Product');
+
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        if (p) {
+          document.getElementById('productName').value = p.name;
+          document.getElementById('productPrice').value = p.price;
+          document.getElementById('productCost').value = p.cost || '';
+          document.getElementById('productStock').value = p.stock;
+          document.getElementById('productLow').value = p.low || 5;
+        }
+      } else {
+        document.getElementById('productName').value = '';
+        document.getElementById('productPrice').value = '';
+        document.getElementById('productCost').value = '';
+        document.getElementById('productStock').value = '';
+        document.getElementById('productLow').value = '5';
+      }
+      document.getElementById('productModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('productModal').classList.remove('show');
+    }
+
+    function saveProduct() {
+      const id = document.getElementById('editProductId').value;
+      const name = document.getElementById('productName').value.trim();
+      const price = Number(document.getElementById('productPrice').value);
+      const cost = Number(document.getElementById('productCost').value) || 0;
+      const stock = Number(document.getElementById('productStock').value) || 0;
+      const low = Number(document.getElementById('productLow').value) || 5;
+
+      if (!name || !price || price <= 0) {
+        showToast(state.lang === 'sw' ? 'Jaza jina na bei sahihi' : 'Enter valid name and price');
+        return;
+      }
+
+      if (id) {
+        const idx = state.products.findIndex(p => p.id === id);
+        if (idx >= 0) {
+          state.products[idx] = { ...state.products[idx], name, price, cost, stock, low };
+        }
+      } else {
+        state.products.push({ id: uid(), name, price, cost, stock, low });
+      }
+
+      saveState();
+      closeModal();
+      renderProducts();
+      renderSalesProducts();
+      refreshDashboard();
+      showToast(t('product_saved'));
+    }
+
+    function deleteProduct(id) {
+      if (!confirm(state.lang === 'sw' ? 'Futa bidhaa hii?' : 'Delete this product?')) return;
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      renderProducts();
+      refreshDashboard();
+    }
+
+    function renderProducts() {
+      const el = document.getElementById('productsList');
+      if (state.products.length === 0) {
+        el.innerHTML = `<div class="empty"><div class="icon">📦</div><p>${t('no_products')}</p></div>`;
+        return;
+      }
+
+      el.innerHTML = state.products.map(p => {
+        let badgeClass = 'stock-ok';
+        let badgeText = p.stock;
+        if (p.stock <= 0) { badgeClass = 'stock-out'; badgeText = 'Out'; }
+        else if (p.stock <= (p.low || 5)) { badgeClass = 'stock-low'; }
+
+        return `
+          <div class="product-item">
+            <div class="product-info">
+              <h4>${escapeHtml(p.name)}</h4>
+              <div class="product-meta">
+                ${formatMoney(p.price)} TZS
+                <span class="stock-badge ${badgeClass}">Stock: ${badgeText}</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn btn-sm btn-secondary" onclick="openAddProductModal('${p.id}')">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== SALES ====================
+    function renderSalesProducts() {
+      const el = document.getElementById('salesProductList');
+      if (state.products.length === 0) {
+        el.innerHTML = `<div class="empty"><div class="icon">📦</div><p>${t('no_products')}</p></div>`;
+        return;
+      }
+
+      el.innerHTML = state.products.map(p => {
+        const inCart = state.cart.find(c => c.id === p.id);
+        const qty = inCart ? inCart.qty : 0;
+        const disabled = p.stock <= 0 ? 'opacity:0.5;pointer-events:none;' : '';
+
+        return `
+          <div class="product-item" style="${disabled}">
+            <div class="product-info">
+              <h4>${escapeHtml(p.name)}</h4>
+              <div class="product-meta">${formatMoney(p.price)} TZS · Stock: ${p.stock}</div>
+            </div>
+            <div class="qty-controls">
+              ${qty > 0 ? `
+                <button class="qty-btn" onclick="updateCart('${p.id}', -1)">−</button>
+                <span class="font-bold">${qty}</span>
+                <button class="qty-btn" onclick="updateCart('${p.id}', 1)">+</button>
+              ` : `
+                <button class="btn btn-sm btn-primary" onclick="updateCart('${p.id}', 1)">+</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderCart();
+    }
+
+    function updateCart(productId, delta) {
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+
+      let item = state.cart.find(c => c.id === productId);
+      if (!item) {
+        if (delta > 0 && product.stock > 0) {
+          state.cart.push({ id: productId, name: product.name, price: product.price, cost: product.cost || 0, qty: 1 });
+        }
+      } else {
+        item.qty += delta;
+        if (item.qty <= 0) {
+          state.cart = state.cart.filter(c => c.id !== productId);
+        } else if (item.qty > product.stock) {
+          item.qty = product.stock;
+          showToast(state.lang === 'sw' ? 'Stock haitoshi' : 'Not enough stock');
+        }
+      }
+      renderSalesProducts();
+    }
+
+    function renderCart() {
+      const card = document.getElementById('cartCard');
+      const itemsEl = document.getElementById('cartItems');
+      const totalEl = document.getElementById('cartTotal');
+
+      if (state.cart.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+
+      card.style.display = 'block';
+      let total = 0;
+      itemsEl.innerHTML = state.cart.map(c => {
+        total += c.price * c.qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${escapeHtml(c.name)}</strong><br>
+              <span class="text-muted">${c.qty} × ${formatMoney(c.price)}</span>
+            </div>
+            <div class="font-bold">${formatMoney(c.price * c.qty)}</div>
+          </div>
+        `;
+      }).join('');
+      totalEl.textContent = formatMoney(total);
+    }
+
+    function selectPayment(el) {
+      document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      state.paymentMethod = el.dataset.method;
+      document.getElementById('refGroup').style.display = state.paymentMethod === 'cash' ? 'none' : 'block';
+    }
+
+    function completeSale() {
+      if (state.cart.length === 0) return;
+
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const cost = state.cart.reduce((s, c) => s + (c.cost || 0) * c.qty, 0);
+      const ref = document.getElementById('mobileRef').value.trim();
+
+      // Update stock
+      state.cart.forEach(c => {
+        const p = state.products.find(x => x.id === c.id);
+        if (p) p.stock = Math.max(0, p.stock - c.qty);
+      });
+
+      const sale = {
+        id: uid(),
+        items: JSON.parse(JSON.stringify(state.cart)),
+        total,
+        cost,
+        profit: total - cost,
+        method: state.paymentMethod,
+        ref: ref || null,
+        timestamp: new Date().toISOString()
+      };
+
+      state.sales.unshift(sale);
+      state.cart = [];
+      document.getElementById('mobileRef').value = '';
+      state.paymentMethod = 'cash';
+      document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
+      document.querySelector('.pay-option[data-method="cash"]').classList.add('selected');
+      document.getElementById('refGroup').style.display = 'none';
+
+      saveState();
+      renderSalesProducts();
+      refreshDashboard();
+      showToast(t('sale_success') + ' ' + formatMoney(total) + ' TZS');
+    }
+
+    // ==================== DASHBOARD & REPORTS ====================
+    function refreshDashboard() {
+      const today = new Date().toDateString();
+      const todaySales = state.sales.filter(s => new Date(s.timestamp).toDateString() === today);
+      const todayTotal = todaySales.reduce((s, x) => s + x.total, 0);
+      const lowStock = state.products.filter(p => p.stock <= (p.low || 5)).length;
+
+      document.getElementById('statTodaySales').textContent = formatMoney(todayTotal);
+      document.getElementById('statTodayTx').textContent = todaySales.length;
+      document.getElementById('statProducts').textContent = state.products.length;
+      document.getElementById('statLowStock').textContent = lowStock;
+
+      const recentEl = document.getElementById('recentSalesList');
+      if (state.sales.length === 0) {
+        recentEl.innerHTML = `<div class="empty"><p>${t('no_sales')}</p></div>`;
+      } else {
+        recentEl.innerHTML = state.sales.slice(0, 8).map(s => {
+          const d = new Date(s.timestamp);
+          const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          const methodIcon = s.method === 'cash' ? '💵' : '📱';
+          return `
+            <div class="report-row">
+              <div>
+                <strong>${formatMoney(s.total)} TZS</strong>
+                <div class="text-muted" style="font-size:0.8rem;">${time} · ${methodIcon} ${s.method}</div>
+              </div>
+              <div class="text-muted">${s.items.length} item(s)</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderReports() {
+      const today = new Date().toDateString();
+      const todaySales = state.sales.filter(s => new Date(s.timestamp).toDateString() === today);
+      const todayTotal = todaySales.reduce((s, x) => s + x.total, 0);
+      const todayProfit = todaySales.reduce((s, x) => s + (x.profit || 0), 0);
+      const todayMobile = todaySales.filter(s => s.method !== 'cash').length;
+
+      document.getElementById('todayReport').innerHTML = `
+        <div class="report-row"><span data-i18n="today_sales">Mauzo</span><strong>${formatMoney(todayTotal)} TZS</strong></div>
+        <div class="report-row"><span>Faida (approx)</span><strong class="text-success">${formatMoney(todayProfit)} TZS</strong></div>
+        <div class="report-row"><span>Idadi ya mauzo</span><strong>${todaySales.length}</strong></div>
+        <div class="report-row"><span>Malipo ya simu</span><strong>${todayMobile} / ${todaySales.length}</strong></div>
+      `;
+
+      // Last 7 days
+      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const weekSales = state.sales.filter(s => new Date(s.timestamp).getTime() > weekAgo);
+      const weekTotal = weekSales.reduce((s, x) => s + x.total, 0);
+      const weekProfit = weekSales.reduce((s, x) => s + (x.profit || 0), 0);
+      const weekMobilePct = weekSales.length ? Math.round(weekSales.filter(s => s.method !== 'cash').length / weekSales.length * 100) : 0;
+
+      document.getElementById('weekReport').innerHTML = `
+        <div class="report-row"><span>Jumla ya mauzo</span><strong>${formatMoney(weekTotal)} TZS</strong></div>
+        <div class="report-row"><span>Faida (approx)</span><strong class="text-success">${formatMoney(weekProfit)} TZS</strong></div>
+        <div class="report-row"><span>Idadi ya mauzo</span><strong>${weekSales.length}</strong></div>
+        <div class="report-row"><span>% Malipo ya simu</span><strong>${weekMobilePct}%</strong></div>
+        <div class="report-row total"><span>Wastani kwa siku</span><strong>${formatMoney(Math.round(weekTotal / 7))} TZS</strong></div>
+      `;
+    }
+
+    // ==================== BUSINESS SCORE ====================
+    function calculateScore() {
+      if (state.sales.length < 3) {
+        return { score: 0, label: '—', details: [] };
+      }
+
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+
+      // Last 30 days sales
+      const last30 = state.sales.filter(s => now - new Date(s.timestamp).getTime() < 30 * dayMs);
+      const last7 = state.sales.filter(s => now - new Date(s.timestamp).getTime() < 7 * dayMs);
+
+      // 1. Consistency (days with sales in last 14 days)
+      const daysWithSales = new Set();
+      state.sales.forEach(s => {
+        const d = new Date(s.timestamp);
+        if (now - d.getTime() < 14 * dayMs) {
+          daysWithSales.add(d.toDateString());
+        }
+      });
+      const consistencyScore = Math.min(100, Math.round((daysWithSales.size / 14) * 100));
+
+      // 2. Mobile money % (last 30 days)
+      const mobilePct = last30.length ? (last30.filter(s => s.method !== 'cash').length / last30.length) * 100 : 0;
+      const mobileScore = Math.min(100, Math.round(mobilePct * 1.2)); // boost a bit
+
+      // 3. Volume / activity
+      const avgDaily = last7.length ? last7.reduce((s, x) => s + x.total, 0) / 7 : 0;
+      const volumeScore = Math.min(100, Math.round(avgDaily / 50000 * 100)); // 50k TZS/day = 100
+
+      // 4. Growth (last 7 vs previous 7)
+      const prev7 = state.sales.filter(s => {
+        const t = new Date(s.timestamp).getTime();
+        return t < now - 7 * dayMs && t > now - 14 * dayMs;
+      });
+      const currTotal = last7.reduce((s, x) => s + x.total, 0);
+      const prevTotal = prev7.reduce((s, x) => s + x.total, 0);
+      let growthScore = 50;
+      if (prevTotal > 0) {
+        const growth = (currTotal - prevTotal) / prevTotal;
+        growthScore = Math.min(100, Math.max(0, Math.round(50 + growth * 100)));
+      } else if (currTotal > 0) {
+        growthScore = 70;
+      }
+
+      // Weighted average
+      const final = Math.round(
+        consistencyScore * 0.30 +
+        mobileScore * 0.25 +
+        volumeScore * 0.25 +
+        growthScore * 0.20
+      );
+
+      let label = t('score_poor');
+      if (final >= 80) label = t('score_excellent');
+      else if (final >= 65) label = t('score_good');
+      else if (final >= 45) label = t('score_fair');
+
+      return {
+        score: final,
+        label,
+        details: [
+          { name: state.lang === 'sw' ? 'Uthabiti (siku zenye mauzo)' : 'Consistency (days with sales)', value: consistencyScore },
+          { name: state.lang === 'sw' ? 'Malipo ya simu %' : 'Mobile money %', value: Math.round(mobileScore) },
+          { name: state.lang === 'sw' ? 'Kiasi cha mauzo' : 'Sales volume', value: volumeScore },
+          { name: state.lang === 'sw' ? 'Ukuaji' : 'Growth', value: growthScore }
+        ]
+      };
+    }
+
+    function renderScore() {
+      const result = calculateScore();
+      document.getElementById('scoreValue').textContent = result.score || '—';
+      document.getElementById('scoreLabel').textContent = result.label;
+      document.getElementById('scoreCircle').style.setProperty('--score-pct', (result.score || 0) + '%');
+
+      const detailsEl = document.getElementById('scoreDetails');
+      if (result.details.length === 0) {
+        detailsEl.innerHTML = `<p class="text-muted">${state.lang === 'sw' ? 'Rekodi mauzo zaidi ili kupata alama.' : 'Record more sales to get a score.'}</p>`;
+      } else {
+        detailsEl.innerHTML = result.details.map(d => `
+          <div class="report-row">
+            <span>${d.name}</span>
+            <strong>${d.value}/100</strong>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== EXPORT ====================
+    function exportData() {
+      const data = {
+        shop: state.shop,
+        products: state.products,
+        sales: state.sales,
+        exportedAt: new Date().toISOString(),
+        version: '1.0'
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dukapos-${state.shop?.name || 'data'}-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(state.lang === 'sw' ? 'Data imepakuliwa!' : 'Data downloaded!');
+    }
+
+    // ==================== UTILS ====================
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function refreshAll() {
+      refreshDashboard();
+      renderProducts();
+      renderSalesProducts();
+      renderReports();
+      renderScore();
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>
